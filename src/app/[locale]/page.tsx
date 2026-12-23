@@ -4,7 +4,7 @@ import { LatestCard, UpcomingCard } from "@/components/event/event-card";
 import { LiveImpact } from "@/components/event/live";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CheckLine, Eyebrow, Photo, StatTile } from "@/components/ui/primitives";
-import { gifts } from "@/config/site";
+import { gifts, isDrawing } from "@/config/site";
 import { getSite } from "@/lib/site";
 import { Link } from "@/i18n/navigation";
 import { getCompletedEvents, getFeaturedEvent, getImpact } from "@/lib/content";
@@ -30,25 +30,31 @@ export default async function HomePage() {
       <section className="bg-white">
         <div className="wrap grid items-center gap-5 py-7 lg:grid-cols-2 lg:gap-14 lg:py-16">
           <div className="flex flex-col gap-3.5 lg:gap-5">
-            <Eyebrow>{nav(site.has80G ? "registered80" : "registered")}</Eyebrow>
+            <Eyebrow>{site.regNo ? nav(site.has80G ? "registered80" : "registered") : await seoTitle("home")}</Eyebrow>
             <h1 className="text-[34px] font-extrabold leading-[1.1] tracking-[-0.02em] lg:text-[56px]">{t("title")}</h1>
             <p className="max-w-160 text-base leading-relaxed text-soft lg:text-lg">{t("intro", { name: site.name })}</p>
             <div className="grid grid-cols-2 gap-2.5 lg:flex lg:gap-3"><ButtonLink href="/donate" size="lg">{t("donateNow")}</ButtonLink><ButtonLink href="/events" size="lg" variant="secondary">{t("seeEvents")}</ButtonLink></div>
             <div className="hidden flex-wrap gap-5 text-sm text-soft lg:mt-2 lg:flex"><CheckLine>{t("bills")}</CheckLine><CheckLine>{t("track")}</CheckLine></div>
           </div>
-          <Photo src={site.heroPhoto} alt={t("heroPhoto")} priority className="aspect-[8/5] rounded-[20px] lg:aspect-4/3 lg:rounded-3xl" />
+          <Photo src={site.heroPhoto} alt={isDrawing(site.heroPhoto) ? "" : t("heroPhoto")} priority className="aspect-[8/5] rounded-[20px] lg:aspect-4/3 lg:rounded-3xl" />
         </div>
       </section>
 
-      <section className="wrap grid grid-cols-3 gap-2.5 pt-5 lg:grid-cols-4 lg:gap-5 lg:pt-8">
+      {impact.drives > 0 && <section className="wrap grid grid-cols-3 gap-2.5 pt-5 lg:grid-cols-4 lg:gap-5 lg:pt-8">
         <StatTile value={impact.drives} label={t("drivesDone")} />
         <StatTile value={impact.people.toLocaleString("en-IN")} label={t("peopleHelped")} />
         <StatTile value={<LiveImpact of="raised" short initial={impact.raised} />} label={t("raisedShown")} />
         <StatTile value={<LiveImpact of="volunteers" initial={impact.volunteers} />} label={t("volunteersSoFar")} className="border border-line bg-white max-lg:hidden" />
-      </section>
+      </section>}
 
-      <section className="wrap grid items-start gap-8 py-8 lg:grid-cols-[3fr_2fr] lg:gap-6 lg:py-10">
+      <section className={`wrap grid items-start gap-8 py-8 lg:gap-6 lg:py-10 ${latest ? "lg:grid-cols-[3fr_2fr]" : ""}`}>
         {next && <div className="flex min-w-0 flex-col gap-3.5"><Eyebrow>{t("upNext")}</Eyebrow><UpcomingCard event={next} /></div>}
+        {!next && (
+          <Card className="flex flex-col gap-3 p-5 lg:p-8">
+            <Eyebrow>{t("upNext")}</Eyebrow><b className="text-xl font-extrabold leading-tight lg:text-[26px]">{t("startTitle")}</b><span className="text-[15px] leading-normal text-soft lg:text-base">{t("startBody")}</span>
+            <div className="mt-1 flex flex-wrap gap-2.5"><ButtonLink href="/donate">{t("donateNow")}</ButtonLink><ButtonLink href="/volunteer" variant="secondary">{t("startCta")}</ButtonLink></div>
+          </Card>
+        )}
         {latest && (
           <div className="flex min-w-0 flex-col gap-3.5">
             <div className="flex items-center justify-between"><Eyebrow>{t("latest")}</Eyebrow><Link href="/events" className="text-sm font-bold text-brand">{t("allEvents")}</Link></div>
@@ -84,9 +90,9 @@ export default async function HomePage() {
         <Card className="px-4.5 pb-4 pt-4 lg:px-7 lg:pb-5">
           <Eyebrow>{t("trustTitle")}</Eyebrow>
           <div className="mt-1.5">
-            {[t("trust1", { no: site.regNo }), t(site.has80G ? "trust2" : "trust2b"), t("trust3"), t("trust4")].map((x) => <CheckLine key={x} className="border-b border-hair py-3.5 text-[15px] lg:text-base">{x}</CheckLine>)}
+            {[...(site.regNo ? [t("trust1", { no: site.regNo })] : []), t(site.has80G ? "trust2" : "trust2b"), t("trust3"), t("trust4")].map((x) => <CheckLine key={x} className="border-b border-hair py-3.5 text-[15px] lg:text-base">{x}</CheckLine>)}
           </div>
-          <Link href="/about" className="mt-2 flex min-h-11 items-center text-[15px] font-bold text-brand">{t("team")} →</Link>
+          {(site.team.length > 0 || site.documents.some((d) => d.href)) && <Link href="/about" className="mt-2 flex min-h-11 items-center text-[15px] font-bold text-brand">{t("team")} →</Link>}
         </Card>
       </section>
 

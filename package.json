@@ -12,8 +12,9 @@
     "check": "node scripts/check-messages.mjs && npm run typecheck && npm run lint",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx --conditions=react-server scripts/seed.ts",
-    "db:import": "tsx --conditions=react-server scripts/import-content.ts"
+    "db:setup": "tsx --conditions=react-server scripts/setup-db.ts",
+    "db:clean": "tsx --conditions=react-server scripts/clean.ts",
+    "db:seed": "tsx --conditions=react-server scripts/seed.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
@@ -41,6 +42,7 @@
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "^1.0.0",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",

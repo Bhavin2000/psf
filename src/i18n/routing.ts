@@ -6,6 +6,8 @@ export const routing = defineRouting({
   localePrefix: "always",
   // The URL alone decides the language, so every page can be cached at the edge.
   localeDetection: false,
+  // Cloudflare never stores an answer that sets a cookie.
+  localeCookie: false,
 });
 
 export type Locale = (typeof routing.locales)[number];

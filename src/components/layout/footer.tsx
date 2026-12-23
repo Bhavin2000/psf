@@ -18,7 +18,7 @@ export async function Footer() {
       <div className="wrap grid grid-cols-2 gap-x-6 gap-y-7 pb-8 pt-7 lg:grid-cols-4 lg:gap-8 lg:pb-10 lg:pt-14">
         <div className="col-span-2 flex flex-col gap-3 lg:col-span-1">
           <b className="text-[17px] font-extrabold text-white lg:text-xl">{site.name}</b>
-          <span className="text-sm leading-relaxed">{site.addressLine}, {site.city}<br />{t("regNo", { no: site.regNo })}{site.has80G && <><br />80G {site.no80G}</>}</span>
+          <span className="text-sm leading-relaxed">{[[site.addressLine, site.city].filter(Boolean).join(", "), site.regNo && t("regNo", { no: site.regNo }), site.has80G && site.no80G && `80G ${site.no80G}`].filter(Boolean).map((x) => <span key={String(x)} className="block">{x}</span>)}</span>
         </div>
         {groups.map((g) => (
           <nav key={g.title} aria-label={g.title} className="flex flex-col gap-1">

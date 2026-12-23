@@ -20,7 +20,8 @@ const CustomAnnouncement = ({ text, href }: { text: string; href: string }) => {
 
 export async function Header() {
   const site = await getSite();
-  const [t, locale, next] = await Promise.all([getTranslations("nav"), getLocale(), getFeaturedEvent()]);
+  const [t, locale, next, meta] = await Promise.all([getTranslations("nav"), getLocale(), getFeaturedEvent(), getTranslations("meta")]);
+  const tagline = meta("tagline");
   return (
     <header className="bg-white shadow-[0_1px_0_var(--color-line)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:block focus:bg-white focus:p-3 focus:font-bold">{t("skip")}</a>
@@ -30,8 +31,8 @@ export async function Header() {
           <span className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-brand text-sm font-extrabold text-white lg:size-11.5 lg:rounded-[14px] lg:text-[17px]">{site.initials}</span>
           <span className="flex min-w-0 flex-col gap-px">
             <b className="truncate text-[15px] font-extrabold lg:text-[19px]">{site.name}</b>
-            <span className="truncate text-[11px] text-mute lg:hidden">{t(site.has80G ? "registeredShort80" : "registeredShort")}</span>
-            <span className="hidden truncate text-xs text-mute lg:inline">{t(site.has80G ? "registered80" : "registered")}</span>
+            <span className="truncate text-[11px] text-mute lg:hidden">{site.regNo ? t(site.has80G ? "registeredShort80" : "registeredShort") : tagline}</span>
+            <span className="hidden truncate text-xs text-mute lg:inline">{site.regNo ? t(site.has80G ? "registered80" : "registered") : tagline}</span>
           </span>
         </Link>
         <NavLinks className="hidden flex-1 justify-center gap-0.5 lg:flex" />

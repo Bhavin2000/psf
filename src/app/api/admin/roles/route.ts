@@ -5,6 +5,7 @@ import { audit } from "@/lib/audit";
 import { getDb } from "@/lib/db";
 import { session, user } from "@/lib/db/schema";
 import { allow } from "@/lib/rate-limit";
+import { visitorIp } from "@/lib/ip";
 import { hasSecret } from "@/lib/secret";
 import { roles } from "@/lib/staff";
 
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
     await tx.update(user).set({ role }).where(eq(user.id, who.id));
     // Signed out everywhere, so the new role applies at once.
     await tx.delete(session).where(eq(session.userId, who.id));
-    await audit(null, { action: "role", entity: "user", id: email, before: { role: who.role }, after: { role, ip: req.headers.get("fly-client-ip") ?? req.headers.get("x-forwarded-for") } }, tx);
+    await audit(null, { action: "role", entity: "user", id: email, before: { role: who.role }, after: { role, ip: visitorIp(req.headers) } }, tx);
   });
   return NextResponse.json({ email, role, previous: who.role });
 }

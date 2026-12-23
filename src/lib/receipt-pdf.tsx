@@ -33,8 +33,8 @@ export async function receiptPdf(list: Donation[]): Promise<Buffer> {
         <Page key={d.id} size="A4" style={s.page}>
           <View style={s.bar} />
           <Text style={[s.bold, { fontSize: 18, lineHeight: 1.3 }]}>{site.name}</Text>
-          <Text style={s.mute}>{site.addressLine}, {site.city}</Text>
-          <Text style={s.mute}>Reg. no. {site.regNo} · PAN {site.pan}{site.has80G ? ` · 80G ${site.no80G}` : ""}</Text>
+          <Text style={s.mute}>{[site.addressLine, site.city].filter(Boolean).join(", ")}</Text>
+          <Text style={s.mute}>{[site.regNo && `Reg. no. ${site.regNo}`, site.pan && `PAN ${site.pan}`, site.has80G && site.no80G && `80G ${site.no80G}`].filter(Boolean).join(" · ")}</Text>
           <Text style={[s.bold, { fontSize: 22, marginTop: 28, marginBottom: 4, lineHeight: 1.3 }]}>Donation receipt</Text>
           {d.isTest && <Text style={{ color: "#a33a2b", fontWeight: 700, marginBottom: 6 }}>TEST PAYMENT. No money was received. Not valid for tax.</Text>}
           <View style={{ marginTop: 12 }}>
@@ -55,7 +55,7 @@ export async function receiptPdf(list: Donation[]): Promise<Buffer> {
             </Text>
           )}
           <Text style={[s.mute, { marginTop: 40 }]}>For {site.name}</Text>
-          <Text style={s.mute}>[Authorised signatory]</Text>
+          <Text style={s.mute}>Authorised signatory</Text>
         </Page>
       ))}
     </Document>,

@@ -158,3 +158,11 @@ export async function restoreVersion(auditId: number): Promise<Saved> {
   if (row.entity === "settings") return saveSite(row.before as Site);
   return no("This kind of change can't be restored.");
 }
+
+/** The "Clear all caches" button. Saving does this by itself for what changed; this is for when something still looks old. */
+export async function clearCaches(): Promise<Saved> {
+  const user = await requireRole("editor");
+  for (const kind of ["events", "posts", "faqs", "polls", "site"] as const) publish(kind);
+  await audit(user, { action: "clear", entity: "caches", id: "all" });
+  return { ok: true };
+}

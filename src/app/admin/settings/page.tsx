@@ -7,5 +7,5 @@ export const instant = false;
 export const metadata = { title: "NGO details" };
 export default async function SettingsAdmin() {
   await requirePage("editor");
-  return <><PageHead title="NGO details" intro="Name, contact, team, documents and policies. Replace everything in [brackets]." /><SiteEditor initial={await getSite()} /></>;
+  return <><PageHead title="NGO details" intro="Name, contact, team, documents and policies. Anything left empty is not shown on the site." /><SiteEditor initial={await getSite()} /></>;
 }

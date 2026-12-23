@@ -2,7 +2,7 @@ import "server-only";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { importSampleContent } from "./sample";
+import { importStarterContent } from "./starter";
 import * as schema from "./schema";
 
 export type Db = NodePgDatabase<typeof schema>;
@@ -15,7 +15,10 @@ export async function getAnalyticsDb(): Promise<Db> {
 
 async function remote(connectionString: string): Promise<Db> {
   const [{ drizzle }, { Pool }] = await Promise.all([import("drizzle-orm/node-postgres"), import("pg")]);
-  return drizzle(new Pool({ connectionString, max: 5 }), { schema });
+  const pool = new Pool({ connectionString, max: 5 });
+  // Neon closes connections when it goes to sleep. Without this line that would stop the whole server.
+  pool.on("error", (e) => console.warn("Database connection closed:", e.message));
+  return drizzle(pool, { schema });
 }
 
 /**
@@ -37,7 +40,7 @@ async function connect(): Promise<Db> {
   mkdirSync(dir, { recursive: true });
   const db = drizzle(new PGlite(dir), { schema });
   await migrate(db, { migrationsFolder: path.join(process.cwd(), "drizzle") });
-  await importSampleContent(db as unknown as Db);
+  await importStarterContent(db as unknown as Db);
   return db as unknown as Db;
 }
 

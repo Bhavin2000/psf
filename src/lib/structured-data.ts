@@ -1,4 +1,4 @@
-import { config, type Site } from "@/config/site";
+import { config, hasName, type Site } from "@/config/site";
 import type { Post } from "@/content/posts";
 import { pick, type NgoEvent } from "@/content/types";
 import { languagesOf } from "./meta";
@@ -12,7 +12,8 @@ const id = `${config.url}/#ngo`;
 const context = { "@context": "https://schema.org" };
 
 export function ngo(site: Site) {
-  const [name, street, city, phone, email, regNo] = [site.name, site.addressLine, site.city, site.phone, site.email, site.regNo].map(real);
+  const name = hasName(site) ? site.name : "";
+  const [street, city, phone, email, regNo] = [site.addressLine, site.city, site.phone, site.email, site.regNo].map(real);
   const area = real(site.areas.en);
   return {
     ...context, "@type": "NGO", "@id": id, name: name || undefined, url: config.url, logo: full("/icon.svg"), image: site.heroPhoto ? full(site.heroPhoto) : undefined,
@@ -22,7 +23,7 @@ export function ngo(site: Site) {
   };
 }
 
-export const website = (site: Site) => ({ ...context, "@type": "WebSite", name: real(site.name) || undefined, url: config.url, publisher: { "@id": id } });
+export const website = (site: Site) => ({ ...context, "@type": "WebSite", name: hasName(site) ? site.name : undefined, url: config.url, publisher: { "@id": id } });
 
 export const faqPage = (items: { q: string; a: string }[]) => ({ ...context, "@type": "FAQPage", mainEntity: items.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
 
@@ -30,7 +31,7 @@ const crumbs = (locale: string, section: [path: string, name: string], title: st
   ...context, "@type": "BreadcrumbList",
   itemListElement: [{ "@type": "ListItem", position: 1, name: section[1], item: `${config.url}/${locale}${section[0]}` }, { "@type": "ListItem", position: 2, name: title }],
 });
-const publisher = (site: Site) => ({ "@type": "NGO", "@id": id, name: real(site.name) || undefined, url: config.url });
+const publisher = (site: Site) => ({ "@type": "NGO", "@id": id, name: hasName(site) ? site.name : undefined, url: config.url });
 
 /** Upcoming drives with a time are events people can come to. Past ones only get their place in the site. */
 export function eventData(site: Site, e: NgoEvent, locale: string, section: string) {
@@ -47,7 +48,7 @@ export function eventData(site: Site, e: NgoEvent, locale: string, section: stri
 
 export function postData(site: Site, p: Post, locale: string, section: string) {
   const title = pick(p.title, locale);
-  const author = real(p.author);
+  const author = p.author === "The team" ? "" : real(p.author);
   return [crumbs(locale, ["/blog", section], title), {
     ...context, "@type": "BlogPosting", headline: title, description: pick(p.excerpt, locale), datePublished: p.date, dateModified: p.updatedAt ?? p.date, inLanguage: languagesOf(p.title, p.body).some((l) => l === locale) ? locale : "en",
     image: p.cover ? [full(p.cover)] : undefined, author: author ? { "@type": "Person", name: author } : publisher(site), publisher: publisher(site), mainEntityOfPage: `${config.url}/${locale}/blog/${p.slug}`,

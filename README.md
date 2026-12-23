@@ -17,11 +17,14 @@ No accounts or keys are needed. Until you add them:
 | Razorpay keys | A "Test payment" pop-up. No money moves and receipts say TEST |
 | `RESEND_API_KEY` | Emails, **including login codes**, are printed in the terminal |
 
-Demo accounts and data (stop `npm run dev` first, run this, start again):
+A new database starts with real, neutral content and no numbers: two stories, the FAQ, and two draft drives. Two commands change what is in it. Stop the site first:
 
 ```bash
-npm run db:seed
+npm run db:clean   # start fresh: no donations, no visits, only admin@example.com. Old data moves to .data/old-…
+npm run db:seed    # add demo drives, donations and made-up visits, to see full pages
 ```
+
+Both refuse to run on a real database. After `db:seed`:
 
 | Demo account | Password | Can open |
 |---|---|---|
@@ -44,7 +47,7 @@ Run one of them at a time: both use the local database.
 
 ## Admin
 
-Everything the site says is stored in the database and edited at `/admin`: events, needed items, expenses, bills, blog, FAQ, polls, NGO details, team, documents, privacy text. The files in `src/content` and `src/config/site.ts` are only the sample content for a new database.
+Everything the site says is stored in the database and edited at `/admin`: events, needed items, expenses, bills, blog, FAQ, polls, NGO details, team, documents, privacy text. The files in `src/content` and `src/config/site.ts` are only the starting content for a new database (`src/content/demo` is for `db:seed`). Empty NGO details are not shown on the site. The dashboard lists what is still missing before going live.
 
 - **Field team:** `/en/field` for attendance, received items, pickups, and photos or bills. Those wait in Approvals before they show.
 - **History:** every change is recorded. Admins can undo changes to events, stories, FAQ and NGO details.
@@ -67,11 +70,7 @@ Roles: `donor`, `volunteer`, `editor`, `admin`. The person is logged out and log
 
 `/admin/analytics`. Our own tool, nothing goes to other companies. Totals count every visit without identity. Only people who tap Allow are remembered between pages, for 90 days. No IP addresses are stored, and the team's own page views are not counted.
 
-Run this once every night (a cron job on the server, or a GitHub Action). It deletes visits older than 90 days:
-
-```bash
-curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/rollup
-```
+Visits older than 90 days are deleted every night by the server itself. By hand: `POST /api/cron/rollup` with `Authorization: Bearer <CRON_SECRET>`.
 
 ## Google (SEO)
 
@@ -97,16 +96,31 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/rol
 - `src/lib/donations.ts → markPaid` is the only code that marks a donation paid. It runs from the Razorpay webhook, or right after Checkout once the signature is valid **and** Razorpay's API confirms the payment.
 - `src/components/ui` holds the reusable parts (Button, Drawer, Field, RadioCards, Chips, Tabs…), `src/components/admin` the admin ones.
 
-## Before going live
+## Going live (Fly.io, Neon, Cloudflare)
 
-1. Set every variable in `.env.example` except `ALLOW_LOCAL_SERVICES`. Then `npm run db:migrate` and, for the sample content, `npm run db:import`.
-   With `ANALYTICS_DATABASE_URL`, run `db:migrate` once with `DATABASE_URL` set to that address too.
-2. Razorpay webhook: `https://<site>/api/webhooks/razorpay`, events `payment.captured`, `payment.failed`, `refund.processed`.
-3. Have a CA check the receipt wording, 80G text and privacy policy.
-4. Have a native speaker check the Hindi and Marathi.
-5. Run `npm run build` with `DATABASE_URL` and `R2_PUBLIC_URL` set. Without them the pages are built from the sample content.
-6. Cloudflare must respect the site's own cache headers, otherwise edits and scheduled stories appear late.
-7. Run one server. Rate limits are kept in its memory.
+1. **Neon:** create a database and copy its connection string. Tables and starting content are created at the first deploy.
+2. **R2:** create a bucket with a public address and an API token.
+3. **Resend:** verify your domain. **Razorpay:** get the keys.
+4. In `fly.toml`: change `app` and the lines marked HERE.
+5. `fly apps create <name>`. Put the values from `.env.example` (all except `ALLOW_LOCAL_SERVICES`, `NEXT_PUBLIC_SITE_URL`, `R2_PUBLIC_URL`) in a file named `.env.fly`, then `Get-Content .env.fly | fly secrets import`. Don't name it `.env.production`: your computer would then use the real database.
+6. `fly deploy --ha=false`. Later deploys are the same command.
+7. **Cloudflare:** point the domain at the app (proxied), SSL mode "Full (strict)", and add a Cache Rule: hostname equals your site and path does not start with `/admin` → *Eligible for cache*, Edge TTL *Use cache-control header if present, bypass cache if not*, Browser TTL *Respect origin*.
+8. Razorpay webhook: `https://<site>/api/webhooks/razorpay`, events `payment.captured`, `payment.failed`, `refund.processed`.
+9. Sign up on the site, make yourself admin (see above), and finish the list on the dashboard.
+
+Have a CA check the receipt, 80G and refund wording, and a native speaker the Hindi and Marathi. Run one server only: rate limits are kept in its memory.
+
+## Clearing the cache
+
+Saving in `/admin` clears what changed. If something still looks old: `/admin` → **Clear all caches**, or
+
+```
+POST https://<site>/api/purge
+Authorization: Bearer <PURGE_SECRET>
+{ "paths": ["*"] }          or { "paths": ["/events/school-kit-drive"] }, without the language
+```
+
+Our own pages are fresh at once. Cloudflare follows within about a minute, because calls are collected for 30 seconds.
 
 Not built yet: showing different content to different visitors.
 

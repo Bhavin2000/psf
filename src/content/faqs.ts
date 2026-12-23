@@ -33,6 +33,15 @@ export const faqs: Faq[] = [
     },
   },
   {
+    topic: "money",
+    q: { en: "What happens to a donation with no drive chosen?", hi: "अगर मैं कोई अभियान न चुनूँ तो दान का क्या होता है?", mr: "मी मोहीम निवडली नाही तर देणगीचे काय होते?" },
+    a: {
+      en: "It goes into the general fund, which we use for the drive that needs it most. You still get a receipt.",
+      hi: "वह सामान्य निधि में जाता है, जिसे हम सबसे ज़रूरी अभियान में लगाते हैं। रसीद आपको फिर भी मिलती है।",
+      mr: "ती सर्वसाधारण निधीत जाते आणि सर्वात जास्त गरज असलेल्या मोहिमेसाठी वापरली जाते. पावती तुम्हाला तरीही मिळते.",
+    },
+  },
+  {
     topic: "items",
     q: { en: "What items can I give?", hi: "मैं कौन-सा सामान दे सकता/सकती हूँ?", mr: "मी कोणत्या वस्तू देऊ शकतो/शकते?" },
     a: {
@@ -45,18 +54,18 @@ export const faqs: Faq[] = [
     topic: "items",
     q: { en: "Do you pick up items?", hi: "क्या आप सामान लेने आते हैं?", mr: "तुम्ही वस्तू घ्यायला येता का?" },
     a: {
-      en: "Yes, within Virar–Nallasopara. Choose pickup when pledging and we will WhatsApp you a time.",
-      hi: "हाँ, विरार–नालासोपारा में। सामान देते समय पिकअप चुनें, हम WhatsApp पर समय बताएँगे।",
-      mr: "हो, विरार–नालासोपारा परिसरात. वस्तू देताना पिकअप निवडा, आम्ही WhatsApp वर वेळ कळवू.",
+      en: "Often, yes. If a drive offers pickup, its page shows the area. Choose pickup when pledging and we will WhatsApp you a time.",
+      hi: "अक्सर, हाँ। अभियान में पिकअप हो तो उसके पेज पर इलाका लिखा होता है। सामान देते समय पिकअप चुनें, हम WhatsApp पर समय बताएँगे।",
+      mr: "बहुतेक वेळा, हो. मोहिमेत पिकअप असेल तर तिच्या पानावर परिसर दिलेला असतो. वस्तू देताना पिकअप निवडा, आम्ही WhatsApp वर वेळ कळवू.",
     },
   },
   {
     topic: "vol",
     q: { en: "Do I need experience to volunteer?", hi: "क्या स्वयंसेवा के लिए अनुभव चाहिए?", mr: "स्वयंसेवेसाठी अनुभव लागतो का?" },
     a: {
-      en: "No. We explain everything on the day. Students above 16 are welcome; under 16 can come with a parent.",
-      hi: "नहीं। उसी दिन हम सब समझाते हैं। 16 साल से ऊपर के छात्र आ सकते हैं; 16 से कम उम्र वाले माता-पिता के साथ आएँ।",
-      mr: "नाही. त्या दिवशी आम्ही सर्व समजावतो. 16 वर्षांवरील विद्यार्थ्यांचे स्वागत; 16 पेक्षा लहान मुले पालकांसोबत येऊ शकतात.",
+      en: "No. We explain everything on the day. Under 18, please come with a parent or guardian.",
+      hi: "नहीं। उसी दिन हम सब समझाते हैं। 18 साल से कम उम्र हो तो माता-पिता या अभिभावक के साथ आएँ।",
+      mr: "नाही. त्या दिवशी आम्ही सर्व समजावतो. 18 वर्षांखालील असाल तर पालकांसोबत या.",
     },
   },
   {

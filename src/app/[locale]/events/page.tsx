@@ -42,7 +42,7 @@ export default async function EventsPage() {
           </Link>
         </aside>
         <div className="flex min-w-0 flex-col gap-4">
-          <H2>{c("completed")} <Count n={completed.length} /></H2>
+          {completed.length > 0 && <H2>{c("completed")} <Count n={completed.length} /></H2>}
           <ShowMore first={4} label={t("older")} className="grid gap-4 lg:grid-cols-2 lg:gap-5">{completed.map((e) => <CompletedCard key={e.slug} event={e} />)}</ShowMore>
         </div>
       </section>

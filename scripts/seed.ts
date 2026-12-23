@@ -1,13 +1,17 @@
 /**
  * Adds demo accounts (donor, admin, editor, field volunteer), some donations and pledges, and made-up visits,
- * so that every page has something to show.
+ * plus made-up drives and stories, so that every page has something to show. `npm run db:clean` removes it all.
  * Local embedded database only. Stop `npm run dev` first: the embedded database allows one process at a time.
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { eq, inArray, sql } from "drizzle-orm";
+import { defaultSite } from "../src/config/site";
+import { demoEvents, demoPoll } from "../src/content/demo/events";
+import { demoPosts } from "../src/content/demo/posts";
+import { demoSite } from "../src/content/demo/site";
 import { getDb } from "../src/lib/db";
-import { account, analyticsEvents, celebrationRequests, contactMessages, dailyStats, donations, itemPledges, user, volunteerSignups } from "../src/lib/db/schema";
+import { account, analyticsEvents, celebrationRequests, contactMessages, contentEvents, contentPolls, contentPosts, dailyStats, donations, itemPledges, settings, user, volunteerSignups } from "../src/lib/db/schema";
 
 const EMAIL = "rahul.s@example.com";
 const PASSWORD = "demo-donor-1";
@@ -17,6 +21,14 @@ const TEAM_PASSWORD = "demo-team-1";
 async function main() {
   if (process.env.DATABASE_URL) throw new Error("Refusing to add demo data to a real database (DATABASE_URL is set).");
   const db = await getDb();
+
+  // Demo drives and stories. Anything you changed yourself stays as it is; only untouched starter drafts are replaced.
+  for (const e of demoEvents) await db.insert(contentEvents).values({ slug: e.slug, status: e.status, date: e.date, data: e }).onConflictDoUpdate({ target: contentEvents.slug, set: { status: e.status, date: e.date, data: e }, setWhere: eq(contentEvents.status, "draft") });
+  await db.insert(contentPosts).values(demoPosts.map((p) => ({ slug: p.slug, status: "published" as const, publishAt: new Date(`${p.date}T00:00:00+05:30`), data: p }))).onConflictDoNothing();
+  await db.insert(contentPolls).values({ id: demoPoll.id, status: "open", data: demoPoll }).onConflictDoNothing();
+  const [site] = await db.select().from(settings).where(eq(settings.key, "site"));
+  if ((site?.value as { name?: string } | undefined)?.name === defaultSite.name) await db.update(settings).set({ value: demoSite }).where(eq(settings.key, "site"));
+
   await db.delete(donations).where(eq(donations.donorEmail, EMAIL));
   await db.delete(itemPledges).where(eq(itemPledges.email, EMAIL));
   await db.delete(user).where(eq(user.email, EMAIL));
@@ -71,7 +83,7 @@ async function main() {
   await db.execute(sql`insert into daily_stats (day, name, path, locale, device, source, count)
     select to_char(ts at time zone 'Asia/Kolkata', 'YYYY-MM-DD'), name, path, locale, device, source, count(*)::int from analytics_events group by 1, 2, 3, 4, 5, 6`);
 
-  console.log(`\nDemo accounts ready.\n  Donor:    ${EMAIL} / ${PASSWORD}${TEAM.map(([, email, role]) => `\n  ${`${role}:`.padEnd(10)}${email} / ${TEAM_PASSWORD}`).join("")}\n\nStart the site and open /admin. The visits in Analytics are made up.\n`);
+  console.log(`\nDemo data and accounts ready.\n  Donor:    ${EMAIL} / ${PASSWORD}${TEAM.map(([, email, role]) => `\n  ${`${role}:`.padEnd(10)}${email} / ${TEAM_PASSWORD}`).join("")}\n\nStart the site and open /admin. The visits in Analytics are made up.\n`);
   process.exit(0);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

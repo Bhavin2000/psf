@@ -24,6 +24,8 @@ export async function generateMetadata() {
 
 type Props = PageProps<"/[locale]/track/[id]">;
 
+// The address is only known when someone opens it, and the header needs it. Without this line the page fails once built.
+export const instant = false;
 // Ids are private, so none are built ahead of time. One placeholder lets the page shell be prerendered.
 export const generateStaticParams = () => [{ id: "placeholder" }];
 

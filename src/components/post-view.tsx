@@ -28,7 +28,6 @@ export async function PostView({ post }: { post: Post }) {
             <CategoryLabel>{t(post.category)}</CategoryLabel>
             <h1 className="text-[30px] font-extrabold leading-[1.15] tracking-tight lg:text-[46px]">{title}</h1>
             <div className="flex items-center gap-3">
-              <Photo alt="" label={c("photo")} className="size-10 !w-10 shrink-0 rounded-full !p-0 text-[9px] lg:size-12 lg:!w-12" />
               <span className="flex flex-1 flex-col gap-0.5"><b className="text-[15px]">{post.author}</b><span className="text-sm text-mute">{longDate(post.date, locale)} · {t("minutes", { n: post.minutes })}</span></span>
               <WhatsAppShare {...share} label={c("share")} variant="secondary" size="sm" className="max-lg:hidden" />
             </div>

@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { activePoll, events as sampleEvents } from "@/content/events";
-import { faqs as sampleFaqs } from "@/content/faqs";
-import { posts as samplePosts } from "@/content/posts";
+import { activePoll, events as starterEvents } from "@/content/events";
+import { faqs as starterFaqs } from "@/content/faqs";
+import { posts as starterPosts } from "@/content/posts";
 import type { NgoEvent } from "@/content/types";
 import { getDb } from "./db";
 import { buildingWithoutDb } from "./build-phase";
@@ -17,7 +17,7 @@ async function allEvents(): Promise<NgoEvent[]> {
   "use cache";
   cacheLife("max");
   cacheTag("events");
-  if (buildingWithoutDb) return sampleEvents;
+  if (buildingWithoutDb) return starterEvents;
   return (await (await getDb()).query.contentEvents.findMany()).map((r) => ({ ...r.data, updatedAt: r.updatedAt.toISOString() }));
 }
 
@@ -61,7 +61,7 @@ export async function getPosts() {
   const newest = <T extends { date: string }>(list: T[]) => [...list].sort((a, b) => b.date.localeCompare(a.date));
   if (buildingWithoutDb) {
     cacheLife("max");
-    return newest(samplePosts);
+    return newest(starterPosts);
   }
   const rows = await (await getDb()).query.contentPosts.findMany({ where: (t, { eq }) => eq(t.status, "published") });
   const now = Date.now();
@@ -79,7 +79,7 @@ async function allFaqs() {
   "use cache";
   cacheLife("max");
   cacheTag("faqs");
-  if (buildingWithoutDb) return sampleFaqs;
+  if (buildingWithoutDb) return starterFaqs;
   return (await (await getDb()).query.contentFaqs.findMany({ where: (t, { eq }) => eq(t.published, true), orderBy: (t, { asc }) => asc(t.sort) })).map((r) => r.data);
 }
 export async function getFaqs() {
@@ -98,10 +98,10 @@ export async function getActivePoll() {
 
 /**
  * Pages to build ahead of time. `next dev` asks for them from a second process, and the local database allows
- * only one, so development uses the sample files. Other addresses still work: they are rendered when opened.
+ * only one, so development uses the starter files. Other addresses still work: they are rendered when opened.
  */
 export async function staticSlugs(kind: "events" | "posts") {
-  const list = process.env.NODE_ENV === "development" ? (kind === "events" ? sampleEvents : samplePosts) : await (kind === "events" ? getEvents() : getPosts());
+  const list = process.env.NODE_ENV === "development" ? (kind === "events" ? starterEvents.filter((e) => e.status === "upcoming" || e.status === "completed") : starterPosts) : await (kind === "events" ? getEvents() : getPosts());
   // Next.js needs at least one address to build the page template with.
   return list.length ? list.map(({ slug }) => ({ slug })) : [{ slug: "none" }];
 }

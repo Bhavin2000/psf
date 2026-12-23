@@ -45,45 +45,48 @@ export type Site = {
   policy: { title: Text; body: Text }[];
 };
 
-/** Starting values. Once the team saves /admin/settings, the database wins. */
+/**
+ * Starting values. Once the team saves /admin/settings, the database wins.
+ * Empty values are simply not shown: the site never displays a made-up number or claim. /admin lists what is missing.
+ */
 export const defaultSite: Site = {
-  name: "[Your NGO]",
-  initials: "YN",
-  regNo: "[REG NO.]",
-  has80G: true,
-  no80G: "[80G NO.]",
-  pan: "[NGO PAN]",
-  addressLine: "[Address line]",
-  city: "[City]",
+  name: "Our NGO",
+  initials: "NG",
+  regNo: "",
+  has80G: false,
+  no80G: "",
+  pan: "",
+  addressLine: "",
+  city: "",
   areas: { en: "" },
   social: [],
   googleVerification: "",
-  phone: "[+91 XXXXX XXXXX]",
-  email: "[hello@yourngo.org]",
+  phone: "",
+  email: "",
   whatsapp: "",
   mapEmbedUrl: "",
   salariesPaid: 0,
   announcement: { en: "" },
   announcementLink: "",
-  heroPhoto: "",
-  teamPhoto: "",
+  heroPhoto: "/illustrations/drive.webp",
+  teamPhoto: "/illustrations/team.webp",
   aboutTitle: {"en": "Neighbours helping neighbours", "hi": "पड़ोसी, पड़ोसियों के साथ", "mr": "शेजारी, शेजाऱ्यांसाठी"},
-  aboutIntro: {"en": "[Your story in 3–4 lines: why you started, who you help and where. Keep it personal and simple.]", "hi": "[3–4 पंक्तियों में आपकी कहानी: आपने क्यों शुरू किया, किसकी और कहाँ मदद करते हैं।]", "mr": "[3–4 ओळींत तुमची गोष्ट: का सुरू केले, कोणाला आणि कुठे मदत करता.]"},
-  team: [
-    { name: "[Founder name]", role: {"en": "Founder", "hi": "संस्थापक", "mr": "संस्थापक"}, bio: {"en": "Plans the drives and talks to families.", "hi": "अभियानों की योजना बनाते हैं और परिवारों से बात करते हैं।", "mr": "मोहिमांचे नियोजन करतात आणि कुटुंबांशी बोलतात."}, photo: "" },
-    { name: "[Co-founder name]", role: {"en": "Co-founder · Accounts", "hi": "सह-संस्थापक · हिसाब", "mr": "सह-संस्थापक · हिशोब"}, bio: {"en": "Keeps the bills and the books.", "hi": "बिल और हिसाब-किताब रखते हैं।", "mr": "बिले आणि हिशोब सांभाळतात."}, photo: "" },
-    { name: "[Volunteer lead]", role: {"en": "Volunteers", "hi": "स्वयंसेवक", "mr": "स्वयंसेवक"}, bio: {"en": "Brings people together on drive days.", "hi": "अभियान के दिन लोगों को जोड़ते हैं।", "mr": "मोहिमेच्या दिवशी लोकांना एकत्र आणतात."}, photo: "" },
-  ],
+  aboutIntro: {
+    en: "We bring neighbours together to help other neighbours. We run small, practical drives, and after each one we show what came in, what we bought and who it reached.",
+    hi: "हम पड़ोसियों को पड़ोसियों की मदद के लिए साथ लाते हैं। हम छोटे और काम के अभियान चलाते हैं और हर अभियान के बाद दिखाते हैं कि कितना मिला, क्या खरीदा और किस तक पहुँचा।",
+    mr: "शेजाऱ्यांना मदत करण्यासाठी आम्ही शेजाऱ्यांना एकत्र आणतो. आम्ही छोट्या, उपयोगी मोहिमा राबवतो आणि प्रत्येक मोहिमेनंतर किती मिळाले, काय घेतले आणि कोणापर्यंत पोहोचले ते दाखवतो.",
+  },
+  team: [],
   documents: [
-    { title: {"en": "Trust registration certificate", "hi": "ट्रस्ट पंजीकरण प्रमाणपत्र", "mr": "ट्रस्ट नोंदणी प्रमाणपत्र"}, note: "[REG NO.]", href: "" },
+    { title: {"en": "Trust registration certificate", "hi": "ट्रस्ट पंजीकरण प्रमाणपत्र", "mr": "ट्रस्ट नोंदणी प्रमाणपत्र"}, note: "", href: "" },
     { title: {"en": "12A certificate", "hi": "12A प्रमाणपत्र", "mr": "12A प्रमाणपत्र"}, note: "", href: "" },
-    { title: {"en": "80G certificate", "hi": "80G प्रमाणपत्र", "mr": "80G प्रमाणपत्र"}, note: "[80G NO.]", href: "", only80G: true },
+    { title: {"en": "80G certificate", "hi": "80G प्रमाणपत्र", "mr": "80G प्रमाणपत्र"}, note: "", href: "", only80G: true },
     { title: {"en": "Yearly summary", "hi": "वार्षिक सारांश", "mr": "वार्षिक सारांश"}, note: "", href: "" },
   ],
-  policyUpdated: "[DATE]",
-  policyIsDraft: true,
+  policyUpdated: "23 Dec 2026",
+  policyIsDraft: false,
   policy: [
-    { title: {"en": "What we collect", "hi": "हम क्या लेते हैं", "mr": "आम्ही काय घेतो"}, body: {"en": "Your name, email, WhatsApp number (if you give it), PAN and address (only if you want an 80G receipt), the amount you give and any message you write.", "hi": "आपका नाम, ईमेल, WhatsApp नंबर (अगर आप दें), PAN और पता (केवल 80G रसीद चाहिए तो), आपकी दी राशि और आपका लिखा संदेश।", "mr": "तुमचे नाव, ईमेल, WhatsApp नंबर (दिल्यास), PAN आणि पत्ता (फक्त 80G पावती हवी असल्यास), तुम्ही दिलेली रक्कम आणि लिहिलेला संदेश."} },
+    { title: {"en": "What we collect", "hi": "हम क्या लेते हैं", "mr": "आम्ही काय घेतो"}, body: {"en": "Your name, email, WhatsApp number (if you give it), PAN and address (only if you give them for a tax receipt), the amount you give and any message you write.", "hi": "आपका नाम, ईमेल, WhatsApp नंबर (अगर आप दें), PAN और पता (केवल अगर आप टैक्स रसीद के लिए दें), आपकी दी राशि और आपका लिखा संदेश।", "mr": "तुमचे नाव, ईमेल, WhatsApp नंबर (दिल्यास), PAN आणि पत्ता (फक्त कर पावतीसाठी दिल्यास), तुम्ही दिलेली रक्कम आणि लिहिलेला संदेश."} },
     { title: {"en": "How we use it", "hi": "हम इसका क्या करते हैं", "mr": "आम्ही त्याचा वापर कसा करतो"}, body: {"en": "To send your receipt, show your donation in your account, and tell you how the drive went. We never sell your details.", "hi": "रसीद भेजने, आपके खाते में दान दिखाने और अभियान कैसा रहा यह बताने के लिए। हम आपकी जानकारी कभी नहीं बेचते।", "mr": "पावती पाठवण्यासाठी, तुमच्या खात्यात देणगी दाखवण्यासाठी आणि मोहीम कशी झाली ते सांगण्यासाठी. आम्ही तुमची माहिती कधीही विकत नाही."} },
     {
       title: { en: "Visitor statistics", hi: "विज़िटर के आँकड़े", mr: "भेटींची आकडेवारी" },
@@ -98,6 +101,12 @@ export const defaultSite: Site = {
     { title: {"en": "Refunds", "hi": "रिफ़ंड", "mr": "परतावा"}, body: {"en": "If you donated by mistake or were charged twice, email us within 7 days with your donation ID and we'll refund it to the same account within 7–10 working days.", "hi": "गलती से दान हुआ या दो बार पैसे कटे तो 7 दिनों में दान ID के साथ ईमेल करें। हम 7–10 कार्य दिवसों में उसी खाते में लौटाएँगे।", "mr": "चुकून देणगी दिली किंवा दोनदा पैसे कापले गेले तर 7 दिवसांत देणगी ID सह ईमेल करा. आम्ही 7–10 कामकाजाच्या दिवसांत त्याच खात्यात परत करू."} },
   ],
 };
+
+/** The drawings that come with the site, until you upload real photos. */
+export const isDrawing = (src: string | null) => !!src?.startsWith("/illustrations/");
+
+/** Until the real name is saved, Google and the checklist in /admin treat it as missing. */
+export const hasName = (site: Site) => site.name !== defaultSite.name && !site.name.includes("[");
 
 export type Gift = { amount: number; key: "g300" | "g1000" | "g5000" };
 export const gifts: Gift[] = [

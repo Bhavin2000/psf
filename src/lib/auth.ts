@@ -7,6 +7,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
+import { ipHeaders } from "./ip";
 import { getDb } from "./db";
 import * as schema from "./db/schema";
 import { sendCode, sendResetLink } from "./email";
@@ -54,7 +55,7 @@ async function create() {
     },
     emailVerification: { autoSignInAfterVerification: true, sendOnSignIn: true },
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
-    advanced: { ipAddress: { ipAddressHeaders: ["fly-client-ip", "x-forwarded-for"] } },
+    advanced: { ipAddress: { ipAddressHeaders: ipHeaders } },
     databaseHooks: {
       session: { create: { after: async (s) => linkGuestActivity(s.userId) } },
     },
